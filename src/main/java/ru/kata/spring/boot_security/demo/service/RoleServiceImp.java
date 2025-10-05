@@ -27,5 +27,4 @@ public class RoleServiceImp implements RoleService {
     @Override
     public Set<Role> findRolesByIds(Set<Long> ids) {
         return new HashSet<>(roleRepository.findAllById(ids));
-    }
-}
+    }}
