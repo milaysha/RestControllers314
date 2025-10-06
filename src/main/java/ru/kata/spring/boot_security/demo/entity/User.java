@@ -1,17 +1,12 @@
 
 package ru.kata.spring.boot_security.demo.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
 import javax.persistence.*;
-
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-
 
 @Entity
 @Table(name = "t_user", uniqueConstraints = @UniqueConstraint(columnNames = "username"))
@@ -34,9 +29,11 @@ public class User implements UserDetails {
     @JoinTable(
             name = "t_user_roles",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "roles_id")
+            inverseJoinColumns = @JoinColumn(name = "role_id")
     )
-    private Set<Role> roles = new HashSet<>(); // <-- инициализация, чтобы не было null
+    private Set<Role> roles = new HashSet<>();
+    @Transient
+    private Set<Long> selectedRoleIds = new HashSet<>();
 
     public User() {
     }
@@ -81,6 +78,13 @@ public class User implements UserDetails {
         this.passwordConfirm = passwordConfirm;
     }
 
+    public Set<Long> getRoleIds() {
+        return selectedRoleIds;
+    }
+
+    public void setRoleIds(Set<Long> selectedRoleIds) {
+        this.selectedRoleIds = selectedRoleIds;
+    }
     public Set<Role> getRoles() {
         return roles;
     }

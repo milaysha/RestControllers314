@@ -9,13 +9,10 @@ import org.springframework.stereotype.Service;
 import ru.kata.spring.boot_security.demo.entity.Role;
 import ru.kata.spring.boot_security.demo.entity.User;
 import ru.kata.spring.boot_security.demo.repositore.UserRepository;
-
 import javax.transaction.Transactional;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImp implements UserService, UserDetailsService {
@@ -47,7 +44,10 @@ public class UserServiceImp implements UserService, UserDetailsService {
         if (userRepository.findByUsername(user.getUsername()) != null) {
             return false;
         }
-        user.setRoles(new HashSet<>(roleService.findRolesByIds(roleIds)));
+        // Берём роли из базы по id
+        Set<Role> roles = new HashSet<>(roleService.findRolesByIds(roleIds));
+        user.setRoles(roles);
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         userRepository.save(user);
         return true;

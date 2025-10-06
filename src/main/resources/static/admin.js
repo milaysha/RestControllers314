@@ -1,14 +1,14 @@
 const API_URL = 'http://localhost:8080/api/admin';
 let allRoles = [];
 
-// Загрузка всех пользователей и отображение в таблице
+// Загрузка всех юзероа и показ в таблице
 function getAllUsers() {
     fetch(`${API_URL}/users`)
         .then(res => res.json())
         .then(users => loadUserTable(users));
 }
 
-// Загрузка всех ролей для селектов
+// Загрузка всех ролес
 function getAllRoles() {
     fetch(`${API_URL}/roles`)
         .then(res => res.json())
@@ -19,7 +19,7 @@ function getAllRoles() {
         });
 }
 
-// Заполнение селекта ролей
+// Заполн ролей
 function loadRoleSelect(selectId) {
     const select = document.getElementById(selectId);
     select.innerHTML = '';
@@ -31,7 +31,7 @@ function loadRoleSelect(selectId) {
     });
 }
 
-// Загрузка пользователей в таблицу
+// Загрузка юзера в таблицу
 function loadUserTable(users) {
     const tbody = document.getElementById('tableBodyAdmin');
     tbody.innerHTML = '';
@@ -58,32 +58,60 @@ function loadUserTable(users) {
 document.getElementById('newUserForm').addEventListener('submit', function (e) {
     e.preventDefault();
 
-    const selectedRoles = [];
-    if (document.getElementById('editRoleUser').checked) selectedRoles.push({id: 1, name: 'ROLE_USER'});
-    if (document.getElementById('editRoleAdmin').checked) selectedRoles.push({id: 2, name: 'ROLE_ADMIN'});
+    const messageDiv = document.getElementById('newUserMessage');
+    messageDiv.innerHTML = ''; // очищаем старое сообщение
+
+    const selectedRoleIds = [];
+    if (document.getElementById('roleUserNew').checked) selectedRoleIds.push(1);
+    if (document.getElementById('roleAdminNew').checked) selectedRoleIds.push(2);
 
     const user = {
         username: document.getElementById('usernameNew').value,
         password: document.getElementById('passwordNew').value,
-        roles: selectedRoles
+        roleIds: selectedRoleIds // просто массив id
     };
 
     fetch(`${API_URL}/users`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(user)
-    }).then(res => {
+    }).then(async res => {
+        const text = await res.text(); // получаем текст ответа
         if (res.ok) {
             this.reset();
             getAllUsers();
             document.getElementById('users-tab').click();
+            messageDiv.innerHTML = `<div class="alert alert-success">${text}</div>`;
         } else {
-            alert('Ошибка при добавлении пользователя');
+            messageDiv.innerHTML = `<div class="alert alert-danger">${text}</div>`;
         }
+    }).catch(err => {
+        messageDiv.innerHTML = `<div class="alert alert-danger">Ошибка сети: ${err}</div>`;
     });
 });
 
-// Сохранение изменений пользователя
+//модалка для изменений  !!!!!!
+function openEditModal(userId) {
+    fetch(`${API_URL}/users/${userId}`)
+        .then(res => res.json())
+        .then(user => {
+
+            document.getElementById('editId').value = user.id;
+            document.getElementById('editUsername').value = user.username;
+            document.getElementById('editPassword').value = ''; // пароль оставляем пустым
+
+            //снимаем галоки
+            document.getElementById('editRoleUser').checked = false;
+            document.getElementById('editRoleAdmin').checked = false;
+
+            // Отмечаем роли=
+            user.roles.forEach(role => {
+                if (role.name === 'ROLE_USER') document.getElementById('editRoleUser').checked = true;
+                if (role.name === 'ROLE_ADMIN') document.getElementById('editRoleAdmin').checked = true;
+            });
+        });
+}
+// Сохранение изменений юзера
 document.getElementById('editBtn').addEventListener('click', function () {
     const selectedRoles = [];
     if (document.getElementById('editRoleUser').checked) selectedRoles.push({id: 1, name: 'ROLE_USER'});
@@ -110,7 +138,7 @@ document.getElementById('editBtn').addEventListener('click', function () {
     });
 });
 
-// Открытие модалки удаления
+// Открытие модалки дляудаления
 function openDeleteModal(userId) {
     fetch(`${API_URL}/users/${userId}`)
         .then(res => res.json())

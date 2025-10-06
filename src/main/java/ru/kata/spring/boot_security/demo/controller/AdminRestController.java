@@ -27,13 +27,13 @@ public class AdminRestController {
         this.roleService = roleService;
     }
 
-    // Получить список всех пользователей
+    // Получить список всех юзеров
     @GetMapping("/users")
     public List<User> getAllUsers() {
         return userService.allUsers();
     }
 
-    // Получить одного пользователя по id
+    // Получить одного юзера по фйди
     @GetMapping("/users/{id}")
     public ResponseEntity<User> getUserById(@PathVariable Long id) {
         try {
@@ -44,24 +44,22 @@ public class AdminRestController {
         }
     }
 
-    // Добавить нового пользователя
+    // Добавить нового юзера
     @PostMapping("/users")
-    public ResponseEntity<User> addUser(@RequestBody User user) {
+    public ResponseEntity<String> addUser(@RequestBody User user) {
         try {
-            // у user уже есть roles
-            Set<Long> roleIds = user.getRoles().stream()
-                    .map(Role::getId)
-                    .collect(Collectors.toSet());
-
+            Set<Long> roleIds = user.getRoleIds(); // теперь есть метод
             boolean saved = userService.saveUser(user, roleIds);
-            if (saved) return ResponseEntity.ok(user);
-            else return ResponseEntity.badRequest().build();
+            if (saved)
+                return ResponseEntity.ok("Пользователь успешно добавлен");
+            else
+                return ResponseEntity.badRequest().body("Пользователь с таким username уже существует");
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest().body("Ошибка при сохранении пользователя: " + e.getMessage());
         }
     }
 
-    // Обновить существующего пользователя
+    // Обновить юзера
     @PutMapping("/users")
     public ResponseEntity<User> updateUser(@RequestBody User user) {
         try {
@@ -76,7 +74,7 @@ public class AdminRestController {
         }
     }
 
-            // Удалить пользователя
+    // Удалить юзера
     @DeleteMapping("/users/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
         try {
@@ -87,7 +85,7 @@ public class AdminRestController {
         }
     }
 
-    // Получить список всех ролей
+    // Получить список всех ролес
     @GetMapping("/roles")
     public List<Role> getAllRoles() {
         return roleService.findAllRoles();

@@ -37,8 +37,8 @@
       <label class="form-label">Роли:</label>
       <div class="form-check" th:each="role : ${roles}">
         <input class="form-check-input" type="checkbox" th:name="roleIds"
-               th:value="${role.id}" th:checked="${userForm.hasRole(role)}" id="roleCheckbox__${role.id}">
-        <label class="form-check-label" th:for="'roleCheckbox__' + ${role.id}" th:text="${role.name}"></label>
+               th:value="${roles.id}" th:checked="${userForm.hasRole(role)}" id="roleCheckbox__${role.id}">
+        <label class="form-check-label" th:for="'roleCheckbox__' + ${roles.id}" th:text="${role.name}"></label>
       </div>
     </div>
 
