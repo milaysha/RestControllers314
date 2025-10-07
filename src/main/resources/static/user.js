@@ -1,18 +1,16 @@
-const USER_API = 'http://localhost:8080/api/users/current';
+async function loadUser() {
+    try {
+        const res = await fetch('/api/users/current');
+        if (!res.ok) throw new Error('Ошибка при загрузке пользователя');
+        const user = await res.json();
 
-function loadCurrentUser() {
-    fetch(USER_API)
-        .then(res => res.json())
-        .then(user => {
-            const tbody = document.getElementById('basicTable');
-            tbody.innerHTML = `
-                <tr>
-                    <td>${user.id}</td>
-                    <td>${user.username}</td>
-                    <td>${user.roles.map(r => r.name).join(', ')}</td>
-                </tr>
-            `;
-        });
+        document.getElementById('userId').textContent = user.id;
+        document.getElementById('username').textContent = user.username;
+        document.getElementById('roles').textContent = user.roles.map(r => r.name).join(', ');
+    } catch (e) {
+        console.error(e);
+        alert('Не удалось загрузить данные пользователя');
+    }
 }
 
-loadCurrentUser();
+loadUser();
